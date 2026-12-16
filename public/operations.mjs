@@ -17,39 +17,39 @@ export class Journal {
   constructor(storage){this.storage=storage;this.prefix='pawthanks-operation-v1:';}
   load(scope){
     let raw;
-    try{raw=this.storage().getItem(this.prefix+scope);}catch{throw new Error('Cəhdin bərpa yaddaşı əlçatan deyil. Heç bir yeni cəhd göndərilmədi.');}
+    try{raw=this.storage().getItem(this.prefix+scope);}catch{throw new Error('Recovery storage is unavailable. No new attempt was sent.');}
     if(raw===null)return null;
     try{
       const r=JSON.parse(raw);
       if(!r||!validKey(r.key)||!validPayload(scope,r.payload))throw new Error();
       if(r.result!==null&&(!r.result||!validId(r.result.id)||!terminalAllowed(scope,r.result.status)))throw new Error();
       return r;
-    }catch{throw new Error('Əvvəlki cəhdin bərpa məlumatı oxunmadı. Onu yeni cəhdlə əvəz etmədik.');}
+    }catch{throw new Error('The recovery record could not be read. It was not replaced with a new attempt.');}
   }
   write(scope,record){
     const raw=JSON.stringify(record);
     try{const storage=this.storage();storage.setItem(this.prefix+scope,raw);if(storage.getItem(this.prefix+scope)!==raw)throw new Error();}
-    catch{throw new Error('Cəhdin bərpa məlumatı saxlanmadı. Yenidən yoxlayın; yeni açar yaradılmayacaq.');}
+    catch{throw new Error('The recovery record could not be saved. Check again; no new attempt identity will be created.');}
     return record;
   }
   start(scope,payload){
-    if(!validPayload(scope,payload))throw new Error('Cəhd məlumatları uyğun deyil. Yeni cəhd göndərilmədi.');
+    if(!validPayload(scope,payload))throw new Error('The attempt details are invalid. No new attempt was sent.');
     const existing=this.load(scope);
-    if(existing){if(signature(existing.payload)!==signature(payload))throw new Error('Əvvəlki cəhd həll edilməyib. Onun məlumatlarını dəyişib yeni cəhd yaratmadıq.');return existing;}
+    if(existing){if(signature(existing.payload)!==signature(payload))throw new Error('The previous attempt is unresolved. Its details were not changed and no new attempt was created.');return existing;}
     return this.write(scope,{key:crypto.randomUUID(),payload:JSON.parse(JSON.stringify(payload)),result:null});
   }
   complete(scope,key,result){
     const r=this.load(scope);
-    if(!r||r.key!==key)throw new Error('Cari cəhdlə nəticə uyğun gəlmir.');
-    if(!result||!validId(result.id)||!terminalAllowed(scope,result.status))throw new Error('Nəticə oxunmadı. Əvvəlki cəhd saxlanılıb.');
-    if(r.result&&(r.result.id!==result.id||r.result.status!==result.status))throw new Error('Əvvəlki nəticə fərqlidir; onu dəyişmədik.');
+    if(!r||r.key!==key)throw new Error('The result does not match the current attempt.');
+    if(!result||!validId(result.id)||!terminalAllowed(scope,result.status))throw new Error('The result could not be read. The previous attempt has been preserved.');
+    if(r.result&&(r.result.id!==result.id||r.result.status!==result.status))throw new Error('The previous result is different and was not changed.');
     return this.write(scope,{...r,result});
   }
   fresh(scope,expectedKey){
-    const r=this.load(scope);if(!r||r.key!==expectedKey)throw new Error('Cəhd başqa səhifədə dəyişib. Əvvəlcə onu yoxlayın.');
-    if(!r.result)throw new Error('Yarımçıq cəhdi əvvəlcə bərpa edin.');
+    const r=this.load(scope);if(!r||r.key!==expectedKey)throw new Error('The attempt changed in another tab. Check it before continuing.');
+    if(!r.result)throw new Error('Recover the pending attempt first.');
     try{const storage=this.storage();storage.removeItem(this.prefix+scope);if(storage.getItem(this.prefix+scope)!==null)throw new Error();}
-    catch{throw new Error('Yeni cəhd üçün yaddaş hazır deyil.');}
+    catch{throw new Error('Storage is not ready for a new attempt.');}
   }
   receipt(scope,receipt){
     const r=this.load(scope);
@@ -58,13 +58,13 @@ export class Journal {
     this.complete(scope,r.key,{id:receipt.id,status:receipt.status});return true;
   }
   async run(scope,fn){
-    if(!globalThis.navigator?.locks)throw new Error('Bu brauzerdə təhlükəsiz cəhd bərpası əlçatan deyil. Yeni cəhd göndərilmədi.');
+    if(!globalThis.navigator?.locks)throw new Error('Safe attempt recovery is unavailable in this browser. No new attempt was sent.');
     return navigator.locks.request(this.prefix+scope,{mode:'exclusive'},fn);
   }
 }
 export async function executeOperation(journal,scope,payload,recover,send,expectedKey=null){
   return journal.run(scope,async()=>{
-    if(expectedKey&&journal.load(scope)?.key!==expectedKey)throw new Error('Əvvəlki cəhd başqa səhifədə dəyişib. Yeni cəhd göndərilmədi.');
+    if(expectedKey&&journal.load(scope)?.key!==expectedKey)throw new Error('The previous attempt changed in another tab. No new attempt was sent.');
     const r=journal.start(scope,payload);
     if(r.result)return r.result;
     const result=await recover(r.key)||await send(r.key,r.payload);

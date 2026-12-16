@@ -4,6 +4,8 @@ await rm('dist',{recursive:true,force:true});
 await mkdir('dist/server',{recursive:true});
 await build({entryPoints:['src/worker.mjs'],outfile:'dist/server/index.js',bundle:true,format:'esm',platform:'neutral',target:'es2022'});
 await cp('public','dist/client',{recursive:true});
+await mkdir('dist/client/vendor/ort-1.31.1',{recursive:true});
+for(const name of ['ort.wasm.min.mjs','ort-wasm-simd-threaded.mjs','ort-wasm-simd-threaded.wasm'])await cp('node_modules/onnxruntime-web/dist/'+name,'dist/client/vendor/ort-1.31.1/'+name);
 await mkdir('dist/.openai',{recursive:true});
 await cp('.openai/hosting.json','dist/.openai/hosting.json');
 await cp('drizzle','dist/.openai/drizzle',{recursive:true});

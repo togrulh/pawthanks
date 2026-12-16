@@ -80,7 +80,7 @@ async function support(request,env,cid){
 async function handle(request,env){
  const url=new URL(request.url),path=url.pathname;
  if(request.method==='POST'){const origin=request.headers.get('origin');if(origin&&origin!==url.origin)fail(403,'Origin not allowed');}
- if(path==='/health')return json({status:'ready',mode:'public demo',payments:false,revision:'english-2',storage:'D1/R2',photo_check:'unavailable: research model not distributed'});
+ if(path==='/health')return json({status:'ready',mode:'public demo',payments:false,revision:'ml-release-3',storage:'D1/R2',photo_check:'experimental: browser CPU/WASM'});
  if(request.method==='POST'&&path==='/api/campaigns')return create(request,env);
  let m;
  if(request.method==='GET'&&(m=path.match(/^\/api\/campaign-operations\/([A-Za-z0-9-]{16,64})$/)))return json(await creation(env,m[1]));
@@ -99,7 +99,7 @@ async function handle(request,env){
 }
 export default {async fetch(request,env){
  let response;try{response=await handle(request,env);}catch(error){response=json({detail:error instanceof UserError?error.message:'The service is temporarily unavailable. If your attempt was saved, recover it before trying again.'},error instanceof UserError?error.status:503);}
- response=new Response(response.body,response);response.headers.set('X-Content-Type-Options','nosniff');response.headers.set('Referrer-Policy','no-referrer');response.headers.set('Cache-Control','no-store');
+ response=new Response(response.body,response);response.headers.set('X-Content-Type-Options','nosniff');response.headers.set('Referrer-Policy','no-referrer');response.headers.set('Cache-Control',new URL(request.url).pathname.startsWith('/vendor/ort-1.31.1/')||new URL(request.url).pathname==='/models/mnv3_small_ee0052fb.onnx'?'public, max-age=31536000, immutable':'no-store');
  response.headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'");
  return response;
 }};

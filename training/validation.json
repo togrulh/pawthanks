@@ -1,0 +1,76 @@
+{
+  "status": "PASS",
+  "protocol": "60/20/20 exact-feature-group split; fit scaler/classifier on train only; precision>=0.5 and >=25 warnings criterion on calibration only; test scored after freezing threshold; no test-driven search",
+  "seed": 20261217,
+  "rows": 9912,
+  "features": 576,
+  "train_rows": 5946,
+  "calibration_rows": 1983,
+  "test_rows": 1983,
+  "threshold": 0.5815527595439125,
+  "calibration_threshold_qualified": true,
+  "calibration": {
+    "rows": 1983,
+    "positives": 136,
+    "prevalence": 0.06858295511850732,
+    "roc_auc": 0.8035964521163094,
+    "average_precision": 0.34297001392804877,
+    "warnings": 74,
+    "true_positive": 37,
+    "false_positive": 37,
+    "false_negative": 99,
+    "true_negative": 1810,
+    "precision": 0.5,
+    "precision_wilson_95": [
+      0.388925948803978,
+      0.611074051196022
+    ],
+    "recall": 0.27205882352941174,
+    "constant_baseline_auc": 0.5,
+    "constant_baseline_ap": 0.06858295511850732
+  },
+  "test": {
+    "rows": 1983,
+    "positives": 130,
+    "prevalence": 0.06555723651033787,
+    "roc_auc": 0.8343227199136536,
+    "average_precision": 0.3217784516096281,
+    "warnings": 81,
+    "true_positive": 30,
+    "false_positive": 51,
+    "false_negative": 100,
+    "true_negative": 1802,
+    "precision": 0.37037037037037035,
+    "precision_wilson_95": [
+      0.27331684253954924,
+      0.47916266109107675
+    ],
+    "recall": 0.23076923076923078,
+    "constant_baseline_auc": 0.5,
+    "constant_baseline_ap": 0.06555723651033787
+  },
+  "source_hashes": {
+    "train_csv": "e4abd43ce55f42388d3bcb9cfcb97168c6a3387aa8dd694da1d3bf1bfac65d0c",
+    "features": "881ed8acad18bf905dee018110b784dd27a8f00089c3807d3cff1632fab03993",
+    "ids": "d2f82a062d6d2006f31aacb51aad4b12e1c39f6df63cee5817d7bf948c0a26d2"
+  },
+  "row_id_alignment": "exact",
+  "finite_features": true,
+  "exact_group_overlap": false,
+  "head_export_parity": true,
+  "limitations": [
+    "The dataset and earlier source-informed results were previously explored; this is not a pristine external benchmark.",
+    "Exact feature groups do not exclude nonidentical near duplicates or shared animals/rescuers.",
+    "No external human blur labels or measured donation uplift.",
+    "Photo choice remains with the human; no warning is not a quality guarantee."
+  ],
+  "paid_resources": false,
+  "environment": {
+    "numpy": "2.4.2",
+    "pandas": "3.0.0",
+    "scikit-learn": "1.8.0",
+    "threadpoolctl": "3.6.0",
+    "Pillow": "12.2.0",
+    "onnxruntime": "1.28.0"
+  }
+}

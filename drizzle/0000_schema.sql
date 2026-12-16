@@ -1,0 +1,3 @@
+CREATE TABLE campaigns (id TEXT PRIMARY KEY,request_key TEXT NOT NULL UNIQUE,fingerprint TEXT NOT NULL,title TEXT NOT NULL,beneficiary TEXT NOT NULL,animal TEXT NOT NULL,need TEXT NOT NULL,story TEXT NOT NULL,goal_qepik INTEGER NOT NULL CHECK(goal_qepik>0),photo_key TEXT NOT NULL,created_at TEXT NOT NULL);
+--> statement-breakpoint
+CREATE TABLE supports (id TEXT PRIMARY KEY,campaign_id TEXT NOT NULL REFERENCES campaigns(id),request_key TEXT NOT NULL,donor TEXT NOT NULL,amount_qepik INTEGER NOT NULL CHECK(amount_qepik>0),status TEXT NOT NULL CHECK(status IN('demo_confirmed','demo_failed')),created_at TEXT NOT NULL,UNIQUE(campaign_id,request_key));
